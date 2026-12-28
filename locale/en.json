@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Instant Steer",
+    "description": "Makes a user message sent while DSH is working get read at the very next reasoning step after the current step finishes, without waiting for the entire task and without cancelling the in-flight response. Promotes queued direct user messages into same-turn steering; leaves question replies, subagent messages, and automation untouched."
+  }
+}
