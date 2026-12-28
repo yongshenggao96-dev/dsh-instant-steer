@@ -1,0 +1,49 @@
+{
+  "name": "dsh-instant-steer",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Makes user messages sent while DSH is working take effect at the next model step instead of waiting for the whole task to finish.",
+  "main": "./index.js",
+  "license": "MIT",
+  "author": "yongshenggao96-dev",
+  "homepage": "https://github.com/yongshenggao96-dev/dsh-instant-steer#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yongshenggao96-dev/dsh-instant-steer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yongshenggao96-dev/dsh-instant-steer/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "steer",
+    "interrupt",
+    "agent-loop"
+  ],
+  "engines": {
+    "dsh": ">=0.3.0-rc.4 <0.5.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
