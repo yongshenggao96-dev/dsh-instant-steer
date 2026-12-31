@@ -20,6 +20,9 @@ DSH Instant Steer bridges that gap. It listens for explicit user messages arrivi
 - The in-flight model request is **not cancelled**; already generated text stays intact.
 - The running loop reads the message at its next step boundary and continues with it in the same turn.
 - Messages already delivered as a native steer stay untouched.
+- **New in 1.1:** before a follow-up in `nextStep` is read, a **Pending follow-ups** bar above the composer lets you **Edit** its plain-text content in place or **Withdraw** it. Edits keep the same message id and queue position; withdrawals disappear from the queue before the next step claims it. Both use DSH's native `session.updateQueue` pending-item check, so an item that was already claimed reports "already read or no longer pending".
+- Follow-ups containing images, files, or other non-text blocks can be withdrawn but not edited in place (DSH's pending edit accepts text only). Withdraw and resend with your changes.
+- Prompts still waiting in `nextTurn` are not shown in this bar; DSH's built-in queue dock already provides edit/remove for them.
 - On enable/reload, direct user messages already queued on a running agent are promoted too.
 - No configuration, network access, credentials, files or user data are needed.
 
@@ -51,9 +54,9 @@ To also make the composer label/Enter preference match, open **Settings → Gene
 
 ## Compatibility and verification
 
-- Tested on DSH `0.3.0-rc.4` desktop; the same inbox/agent APIs are present in `0.4.0-rc.1`.
-- `npm test` covers queue→step promotion, untouched native steer, question replies, programmatic/idle messages, and activation sweep.
-- Verified live in DSH: a message submitted as queue during an active turn was moved from `next-turn` to `next-step`, was read in the next model step of the same turn, and the turn was **not** aborted.
+- Tested on DSH `0.4.0-rc.2` desktop; the inbox/agent and `session.updateQueue` APIs used here were verified in that installation (original promotion behavior was first verified on `0.3.0-rc.4`).
+- `npm test` covers queue→step promotion, untouched native steer, question replies, programmatic/idle messages, activation sweep, pending-steer listing, text-only edit gating, error mapping, and slot/remote wiring.
+- Verified live in DSH: a message submitted as queue during an active turn was moved from `next-turn` to `next-step`, was read in the next model step of the same turn, and the turn was **not** aborted. In 1.1.0 on `0.4.0-rc.2`, a steer sent while a step was still running appeared in the **Pending follow-ups** dock; clicking **Edit**, saving a new text updated both the dock row and the pending bubble in place, and clicking **Withdraw** removed them without the test text being read by the next step.
 
 ## License
 
@@ -77,6 +80,9 @@ DSH 原生有两种投递：
 - 当前模型请求正常跑完，不取消、不报错、不丢已生成内容；
 - 当前这一步结束后，下一步思考直接带上你的补充继续；
 - 本身就是 `steer` 的消息保持原样；
+- **1.1 新增**：插话还在 `nextStep`、模型尚未读取时，输入框上方会出现「待读取插话」栏，每条可点 **修改**（原位改纯文本，消息 ID 和队列位置不变）或 **撤回**（下一步领取前从待处理队列移除）。两者都走 DSH 原生 `session.updateQueue` 的待处理校验；如果下一刻模型步骤已经开始读取，会提示已被读取或不在等待队列中。
+- 含图片、文件或其他非文本块的插话只能撤回，不能原位修改（DSH 的待处理修改只接受纯文本）；撤回后可重新发送。
+- 仍在 `nextTurn` 的排队提示词不在本栏显示；DSH 自带的队列栏已经支持对它们修改、撤回和转为插话。
 - 插件启用/重载时，也会处理运行中 Agent 已经排队的直接用户消息；
 - 无需配置，不联网、不读写用户文件、不保存密钥或数据。
 
@@ -89,4 +95,4 @@ DSH 原生有两种投递：
 - 只处理桌面端、网页端、远程客户端主动发来的用户消息；问答卡回复、子代理/父子 Agent 消息、定时任务、钩子、计划模式命令等程序性输入不处理。
 - 插话在**下一步**读取，不会塞进正在进行中的单次模型生成或尚未返回的工具调用；特别长的单步仍要等它自然结束。
 - 要立即停止整个任务并丢弃排队内容，使用 Stop 或连按两次 Esc。
-- 已验证：DSH `0.3.0-rc.4` 实机运行中，一条以排队模式发出的消息被搬到 `next-step`，在同一轮的下一步思考中被读到，本轮没有被中止。
+- 已验证：DSH `0.3.0-rc.4` 实机运行中，一条以排队模式发出的消息被搬到 `next-step`，在同一轮的下一步思考中被读到，本轮没有被中止。1.1.0 在 DSH `0.4.0-rc.2` 上实测：一步还在运行时发出插话，输入框上方出现「待读取插话」栏；点「修改」、改文字并保存后，栏内和聊天区的待读取气泡都原位更新；再点「撤回」，两者都消失，测试文字未被下一步读取。

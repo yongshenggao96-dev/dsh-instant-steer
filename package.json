@@ -1,8 +1,8 @@
 {
   "name": "dsh-instant-steer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
-  "description": "Makes user messages sent while DSH is working take effect at the next model step instead of waiting for the whole task to finish.",
+  "description": "Makes user messages sent while DSH is working take effect at the next model step instead of waiting for the whole task to finish, and lets you edit or withdraw them before they are read.",
   "main": "./index.js",
   "license": "MIT",
   "author": "yongshenggao96-dev",
@@ -30,11 +30,13 @@
   },
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
   "files": [
     "index.js",
+    "client.js",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
@@ -44,6 +46,14 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
     }
   }
 }
